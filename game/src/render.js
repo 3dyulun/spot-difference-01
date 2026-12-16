@@ -1,6 +1,6 @@
 // All drawing: warm atelier frame, HUD with the remaining counter, the twin
 // panels with found rings, scene picker strip, magnifier lens and overlays.
-import { VIEW_W, VIEW_H, PANEL, STRIP, BUTTONS, PALETTE, panelX, formatClock } from './config.js';
+import { VIEW_W, VIEW_H, PANEL, STRIP, MODES, stripCard, BUTTONS, PALETTE, panelX, formatClock, classicSecondsFor } from './config.js';
 import { SCENES } from './scenes.js';
 import { paintScene } from './art.js';
 import { makePhotoPanel, photoReady } from './photo.js';
@@ -9,6 +9,7 @@ import { drawEffects } from './particles.js';
 import { isMuted } from './audio.js';
 
 export const pointer = { x: -999, y: -999, inside: false };
+export const lens = { zoom: 1.9 };
 let panelCacheKey = '';
 let panelCanvases = [null, null];
 const miniCache = new Map();
@@ -35,7 +36,7 @@ function text(c, str, x, y, font, col, align = 'left') {
 }
 function drawBackdrop(c) {
   const g = c.createLinearGradient(0, 0, 0, VIEW_H);
-  g.addColorStop(0, '#3a2440'); g.addColorStop(0.55, '#2c1c36'); g.addColorStop(1, '#241a2e');
+  g.addColorStop(0, '#3a241c'); g.addColorStop(0.55, '#2c1a12'); g.addColorStop(1, '#241611');
   c.fillStyle = g; c.fillRect(0, 0, VIEW_W, VIEW_H);
   c.fillStyle = 'rgba(255,180,58,0.10)';
   for (let i = 0; i < 26; i++) {
@@ -60,7 +61,7 @@ function drawHud(c) {
   text(c, state.scene.name, 256, 52, '900 19px system-ui, sans-serif', PALETTE.cream);
   // The big counter the whole hunt hangs on: found, total, and how many remain.
   const left = remainingCount();
-  rrect(c, 452, 8, 224, 60, 16, left === 0 ? '#1f9e7a' : PALETTE.coral);
+  rrect(c, 452, 8, 224, 60, 16, left === 0 ? PALETTE.bronze : PALETTE.coral);
   c.strokeStyle = 'rgba(255,246,232,0.65)'; c.lineWidth = 2.5;
   c.beginPath(); c.roundRect(452, 8, 224, 60, 16); c.stroke();
   text(c, 'FOUND ' + foundCount() + ' / ' + state.active.length, 564, 29,
@@ -70,11 +71,13 @@ function drawHud(c) {
   // Score and streak
   text(c, 'SCORE', 694, 24, '800 12px system-ui, sans-serif', 'rgba(255,246,232,0.6)');
   text(c, String(state.score), 694, 50, '900 24px system-ui, sans-serif', PALETTE.cream);
-  text(c, state.streak >= 2 ? 'COMBO x' + state.streak : 'streak ' + state.streak,
-    772, 50, '900 17px system-ui, sans-serif', state.streak >= 2 ? PALETTE.gold : 'rgba(255,246,232,0.55)');
+  text(c, state.fever ? 'FEVER x' + state.streak
+      : state.streak >= 2 ? 'COMBO x' + state.streak : 'streak ' + state.streak,
+    772, 50, '900 17px system-ui, sans-serif',
+    state.fever ? PALETTE.ember : state.streak >= 2 ? PALETTE.gold : 'rgba(255,246,232,0.55)');
   text(c, 'combo', 772, 24, '800 12px system-ui, sans-serif', 'rgba(255,246,232,0.6)');
   for (let i = 0; i < 3; i++) {
-    const hx = 862 + i * 28, hy = 32;
+    const hx = 884 + i * 28, hy = 32;
     c.fillStyle = i < state.lives ? '#ff5d73' : 'rgba(255,246,232,0.22)';
     c.beginPath();
     c.moveTo(hx, hy + 11);
@@ -82,18 +85,23 @@ function drawHud(c) {
     c.bezierCurveTo(hx + 7, hy - 15, hx + 15, hy - 3, hx, hy + 11);
     c.fill();
   }
-  text(c, 'hearts', 890, 58, '700 12px system-ui, sans-serif', 'rgba(255,246,232,0.6)', 'center');
+  text(c, 'hearts', 912, 58, '700 12px system-ui, sans-serif', 'rgba(255,246,232,0.6)', 'center');
   // Timer with a draining bar: time pressure readable at a glance.
-  const frac = Math.max(0, state.timeLeft / state.timeLimit);
-  const urgent = state.timeLeft <= 30 && state.phase === 'playing';
+  const clockLeft = state.mode === 'blitz' ? state.blitzLeft : state.timeLeft;
+  const clockTotal = state.mode === 'blitz' ? 90 : state.timeLimit;
+  const frac = state.mode === 'zen' ? 1 : Math.max(0, clockLeft / clockTotal);
+  const urgent = state.mode !== 'zen' && state.phase === 'playing' &&
+    clockLeft <= (state.mode === 'blitz' ? 30 : 10);
   const pulse = urgent ? 0.75 + Math.sin(state.clock * 7) * 0.25 : 1;
-  rrect(c, 256, 68, 420, 7, 4, 'rgba(255,246,232,0.16)');
-  if (frac > 0) rrect(c, 256, 68, 420 * frac, 7, 4, urgent ? '#ff3355' : PALETTE.teal);
+  rrect(c, 256, 68, 180, 7, 4, 'rgba(255,246,232,0.16)');
+  if (frac > 0) rrect(c, 256, 68, 180 * frac, 7, 4, urgent ? '#ff3355' : PALETTE.bronze);
   c.globalAlpha = pulse;
-  text(c, formatClock(state.timeLeft), 1028, 32, '900 28px system-ui, sans-serif',
-    urgent ? '#ff8095' : PALETTE.cream, 'right');
+  text(c, state.mode === 'zen' ? 'ZEN' : formatClock(clockLeft), 1028, 32,
+    '900 28px system-ui, sans-serif', urgent ? '#ff8095' : PALETTE.cream, 'right');
   c.globalAlpha = 1;
-  text(c, 'time left', 1028, 58, '700 12px system-ui, sans-serif', 'rgba(255,246,232,0.6)', 'right');
+  text(c, state.mode === 'blitz' ? 'blitz clock' : state.mode === 'zen' ? 'no clock'
+      : 'of ' + formatClock(state.timeLimit) + ' hunt',
+    1028, 58, '700 12px system-ui, sans-serif', 'rgba(255,246,232,0.6)', 'right');
   drawButton(c, BUTTONS.hint, 'HINT ' + state.hints, state.hints > 0);
   drawButton(c, BUTTONS.pause, state.phase === 'paused' ? '>' : 'II', false);
   drawButton(c, BUTTONS.mute, isMuted() ? 'MUTED' : 'SOUND', false);
@@ -106,11 +114,11 @@ function drawFoundRings(c) {
     const r = Math.max(26, d.r * 0.82) * pop;
     for (const side of [0, 1]) {
       const x = panelX(side) + d.x, y = PANEL.y + d.y;
-      c.strokeStyle = 'rgba(43,29,51,0.75)'; c.lineWidth = 9;
+      c.strokeStyle = 'rgba(46,29,22,0.75)'; c.lineWidth = 9;
       c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
       c.strokeStyle = '#ffd166'; c.lineWidth = 5.5;
       c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
-      c.fillStyle = '#1f9e7a';
+      c.fillStyle = '#b5762a';
       c.beginPath(); c.arc(x + r * 0.72, y - r * 0.72, 12, 0, 7); c.fill();
       c.strokeStyle = '#ffffff'; c.lineWidth = 3.4; c.lineCap = 'round';
       c.beginPath();
@@ -130,11 +138,11 @@ function drawHintPulse(c) {
     for (let i = 0; i < 2; i++) {
       const t = (phase + i * 0.5) % 1;
       c.globalAlpha = 0.95 * (1 - t);
-      c.strokeStyle = '#3ee6c4'; c.lineWidth = 6 - t * 2.5;
+      c.strokeStyle = '#ffb43a'; c.lineWidth = 6 - t * 2.5;
       c.beginPath(); c.arc(x, y, 20 + t * 52, 0, 7); c.stroke();
     }
     c.globalAlpha = 0.95;
-    c.strokeStyle = '#3ee6c4'; c.lineWidth = 4;
+    c.strokeStyle = '#ffb43a'; c.lineWidth = 4;
     c.setLineDash([8, 7]);
     c.beginPath(); c.arc(x, y, Math.max(28, target.r * 0.85), state.clock * 2, state.clock * 2 + 7); c.stroke();
     c.setLineDash([]);
@@ -153,7 +161,7 @@ function drawPanels(c) {
     c.beginPath(); c.roundRect(x, PANEL.y, PANEL.w, PANEL.h, 13); c.clip();
     c.drawImage(panelCanvases[side], x, PANEL.y);
     c.restore();
-    rrect(c, x + 12, PANEL.y + 12, side === 0 ? 104 : 118, 30, 15, 'rgba(36,26,46,0.72)');
+    rrect(c, x + 12, PANEL.y + 12, side === 0 ? 104 : 118, 30, 15, 'rgba(36,22,17,0.72)');
     text(c, side === 0 ? 'ORIGINAL' : 'THE TWIN', x + 12 + (side === 0 ? 52 : 59), PANEL.y + 28,
       '900 15px system-ui, sans-serif', '#fff6e8', 'center');
   }
@@ -173,7 +181,7 @@ function drawLens(c) {
   const side = pointer.x < 640 ? 0 : 1;
   const lx = pointer.x - panelX(side), ly = pointer.y - PANEL.y;
   if (lx < 0 || lx > PANEL.w || ly < 0 || ly > PANEL.h) return;
-  const R = 64, zoom = 1.9;
+  const R = 64, zoom = lens.zoom;
   const cx = pointer.x, cy = pointer.y - 86;
   c.save();
   c.beginPath(); c.arc(cx, cy, R, 0, 7); c.clip();
@@ -195,49 +203,64 @@ function line2(c, x0, y0, x1, y1) {
 }
 function drawSceneStrip(c) {
   SCENES.forEach((scene, i) => {
-    const x = STRIP.x + i * (STRIP.cardW + STRIP.gap);
+    const card = stripCard(i);
     const selected = i === state.sceneIndex;
-    rrect(c, x, STRIP.y, STRIP.cardW, STRIP.cardH, 14,
+    rrect(c, card.x, card.y, card.w, card.h, 12,
       selected ? '#f7ead2' : 'rgba(255,246,232,0.10)');
     if (selected) {
       c.strokeStyle = PALETTE.gold; c.lineWidth = 3.5;
-      c.beginPath(); c.roundRect(x, STRIP.y, STRIP.cardW, STRIP.cardH, 14); c.stroke();
+      c.beginPath(); c.roundRect(card.x, card.y, card.w, card.h, 12); c.stroke();
     }
     c.save();
-    c.beginPath(); c.roundRect(x + 7, STRIP.y + 7, STRIP.cardW - 14, 66, 9); c.clip();
-    c.drawImage(miniCanvas(scene), x + 7, STRIP.y + 7, STRIP.cardW - 14, 66);
+    c.beginPath(); c.roundRect(card.x + 6, card.y + 6, 60, card.h - 12, 8); c.clip();
+    c.drawImage(miniCanvas(scene), card.x + 6, card.y + 6, 60, card.h - 12);
     c.restore();
-    text(c, (i + 1) + '. ' + scene.name, x + 11, STRIP.y + 90,
-      '900 16px system-ui, sans-serif', selected ? '#3a2440' : PALETTE.cream);
-    text(c, scene.play + ' to find', x + 11, STRIP.y + 109,
-      '700 13px system-ui, sans-serif', selected ? '#8a5a3a' : 'rgba(255,246,232,0.65)');
+    text(c, (i + 1) + '. ' + scene.name, card.x + 74, card.y + 20,
+      '900 12px system-ui, sans-serif', selected ? '#3a241c' : PALETTE.cream);
+    text(c, scene.play + ' finds · ' + formatClock(classicSecondsFor(scene)),
+      card.x + 74, card.y + 40,
+      '700 11px system-ui, sans-serif', selected ? '#8a5a3a' : 'rgba(255,246,232,0.65)');
     for (let d = 0; d < 4; d++) {
-      c.fillStyle = d < scene.difficulty ? PALETTE.coral : 'rgba(160,140,160,0.4)';
-      c.beginPath(); c.arc(x + STRIP.cardW - 62 + d * 15, STRIP.y + 109, 4.6, 0, 7); c.fill();
+      c.fillStyle = d < scene.difficulty ? PALETTE.coral : 'rgba(180,150,130,0.4)';
+      c.beginPath(); c.arc(card.x + card.w - 44 + d * 12, card.y + 40, 4.2, 0, 7); c.fill();
     }
     if (state.completed.has(i)) {
-      c.fillStyle = '#1f9e7a';
-      c.beginPath(); c.arc(x + STRIP.cardW - 20, STRIP.y + 24, 14, 0, 7); c.fill();
-      text(c, '★', x + STRIP.cardW - 20, STRIP.y + 25, '900 16px system-ui, sans-serif', '#ffffff', 'center');
+      c.fillStyle = '#b5762a';
+      c.beginPath(); c.arc(card.x + card.w - 16, card.y + 16, 11, 0, 7); c.fill();
+      text(c, '★', card.x + card.w - 16, card.y + 17, '900 13px system-ui, sans-serif', '#ffffff', 'center');
     }
   });
+}
+function drawModePills(c) {
+  for (const m of MODES) {
+    const active = state.mode === m.id;
+    rrect(c, m.x, m.y, m.w, m.h, 20, active ? PALETTE.gold : 'rgba(255,246,232,0.10)');
+    c.strokeStyle = active ? '#c47f1a' : 'rgba(255,246,232,0.3)';
+    c.lineWidth = 2; c.beginPath(); c.roundRect(m.x, m.y, m.w, m.h, 20); c.stroke();
+    text(c, m.label, m.x + m.w / 2, m.y + m.h / 2 + 1, '900 15px system-ui, sans-serif',
+      active ? '#4a2c08' : PALETTE.cream, 'center');
+  }
+  if (state.mode === 'blitz') {
+    text(c, 'blitz total ' + (state.blitzScore + state.score), 368, 761,
+      '800 15px system-ui, sans-serif', PALETTE.gold);
+  }
 }
 function drawMessageAndControls(c) {
   if (state.clock < state.messageUntil && state.message) {
     c.font = '800 19px system-ui, sans-serif';
     const w = c.measureText(state.message).width + 44;
-    rrect(c, 640 - w / 2, PANEL.y + PANEL.h - 46, w, 38, 19, 'rgba(36,26,46,0.82)');
+    rrect(c, 640 - w / 2, PANEL.y + PANEL.h - 46, w, 38, 19, 'rgba(36,22,17,0.82)');
     text(c, state.message, 640, PANEL.y + PANEL.h - 26,
       '800 19px system-ui, sans-serif', '#ffe9b8', 'center');
   }
-  text(c, 'Click either picture to ring a difference   ·   H hint   ·   P pause   ·   R restart   ·   1-6 scenes   ·   M mute   ·   hover for magnifier',
-    640, 762, '700 16px system-ui, sans-serif', 'rgba(255,246,232,0.78)', 'center');
-  text(c, 'Wrong clicks cost a heart, 12 seconds and 40 points. A third of each hunt is deeply hidden — hints hunt those first. Clean, fast hunts earn bonus stars.',
-    640, 786, '600 14px system-ui, sans-serif', 'rgba(255,246,232,0.5)', 'center');
+  text(c, 'Click either picture to ring a difference   ·   H hint   ·   P pause   ·   R restart   ·   scroll zooms lens   ·   M mute',
+    880, 750, '700 14px system-ui, sans-serif', 'rgba(255,246,232,0.78)', 'center');
+  text(c, 'Classic clock: under 3 stars gets 2:00, 3 stars and up gets 0:30. Combo x5 turns FEVER. Every five finds earns a hint back.',
+    880, 774, '600 13px system-ui, sans-serif', 'rgba(255,246,232,0.5)', 'center');
 }
 function drawOverlay(c) {
   if (state.phase === 'playing') return;
-  c.fillStyle = 'rgba(24,14,32,0.45)';
+  c.fillStyle = 'rgba(28,16,11,0.45)';
   c.fillRect(0, PANEL.y, VIEW_W, PANEL.h);
   const card = { x: 415, y: 196, w: 450, h: 330 };
   c.save();
@@ -247,7 +270,7 @@ function drawOverlay(c) {
   c.strokeStyle = PALETTE.gold; c.lineWidth = 4;
   c.beginPath(); c.roundRect(card.x, card.y, card.w, card.h, 24); c.stroke();
   if (state.phase === 'won') {
-    text(c, 'SCENE COMPLETE', 640, card.y + 52, '900 36px Georgia, serif', '#3a2440', 'center');
+    text(c, 'SCENE COMPLETE', 640, card.y + 52, '900 36px Georgia, serif', '#3a241c', 'center');
     text(c, state.scene.name + ' — all ' + state.active.length + ' differences found',
       640, card.y + 90, '700 18px system-ui, sans-serif', '#8a5a3a', 'center');
     for (let i = 0; i < 3; i++) {
@@ -256,7 +279,7 @@ function drawOverlay(c) {
     }
     text(c, 'Score ' + state.score + '   ·   bonus +' + state.winBonus +
       (state.mistakes === 0 ? ' (clean hunt)' : ''),
-      640, card.y + 196, '800 19px system-ui, sans-serif', '#3a2440', 'center');
+      640, card.y + 196, '800 19px system-ui, sans-serif', '#3a241c', 'center');
     text(c, 'Best combo x' + Math.max(1, state.bestStreak) + '   ·   ' +
       formatClock(state.timeLeft) + ' to spare   ·   total ' + state.totalScore,
       640, card.y + 228, '700 16px system-ui, sans-serif', '#8a5a3a', 'center');
@@ -266,12 +289,12 @@ function drawOverlay(c) {
     text(c, remainingCount() + ' differences were still hiding in ' + state.scene.name,
       640, card.y + 102, '700 18px system-ui, sans-serif', '#8a5a3a', 'center');
     text(c, 'Found ' + foundCount() + ' / ' + state.active.length + '   ·   Score ' + state.score,
-      640, card.y + 152, '800 20px system-ui, sans-serif', '#3a2440', 'center');
+      640, card.y + 152, '800 20px system-ui, sans-serif', '#3a241c', 'center');
     text(c, 'A fresh shuffle hides a new set — try again',
       640, card.y + 196, '700 16px system-ui, sans-serif', '#8a5a3a', 'center');
     drawButton(c, BUTTONS.retry, 'TRY AGAIN', true);
   } else if (state.phase === 'paused') {
-    text(c, 'PAUSED', 640, card.y + 70, '900 40px Georgia, serif', '#3a2440', 'center');
+    text(c, 'PAUSED', 640, card.y + 70, '900 40px Georgia, serif', '#3a241c', 'center');
     text(c, remainingCount() + ' to go in ' + state.scene.name + ' — the clock is held',
       640, card.y + 118, '700 18px system-ui, sans-serif', '#8a5a3a', 'center');
     drawButton(c, BUTTONS.resume, 'RESUME', true);
@@ -282,6 +305,7 @@ export function drawGame(c) {
   drawPanels(c);
   drawHud(c);
   drawSceneStrip(c);
+  drawModePills(c);
   drawMessageAndControls(c);
   drawLens(c);
   drawOverlay(c);

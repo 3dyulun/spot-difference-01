@@ -834,12 +834,36 @@ const PAINTERS = {
   kitchen: paintKitchen, market: paintMarket, living: paintLiving,
   cafe: paintCafe, desk: paintDesk, supermarket: paintSupermarket,
 };
+// Fallback for scenes whose photo failed to load: warm shelves of jars and
+// boxes, seeded by scene id, so the twins still read as a cluttered room.
+function paintGeneric(ctx, scene) {
+  let seed = 7;
+  for (const ch of scene.id) seed = (seed * 31 + ch.charCodeAt(0)) % 100000;
+  const rng = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#5a4030'); g.addColorStop(1, '#3a281c');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 608, 512);
+  const cols = ['#c98a3d', '#ff8a3d', '#e8dcc4', '#a85a3a', '#7a8a5a', '#c94f5e'];
+  for (let row = 0; row < 4; row++) {
+    const y = 70 + row * 112;
+    ctx.fillStyle = '#2c1a12'; ctx.fillRect(16, y + 78, 576, 10);
+    let x = 28;
+    while (x < 540) {
+      const w = 30 + rng() * 42, h = 44 + rng() * 34;
+      ctx.fillStyle = cols[Math.floor(rng() * cols.length)];
+      ctx.beginPath(); ctx.roundRect(x, y + 78 - h, w, h, 5); ctx.fill();
+      x += w + 10 + rng() * 16;
+    }
+  }
+  vignette(ctx);
+}
 // Paint one twin picture into a 608x512 context. `activeIds` is the set of
 // differences applied to this panel (empty for the left, original picture).
 export function paintScene(ctx, scene, activeIds) {
   ctx.save();
   ctx.beginPath(); ctx.rect(0, 0, 608, 512); ctx.clip();
-  PAINTERS[scene.id](ctx, activeIds);
+  if (PAINTERS[scene.id]) PAINTERS[scene.id](ctx, activeIds);
+  else paintGeneric(ctx, scene);
   ctx.restore();
 }
 export function makePanelCanvas(scene, activeIds) {

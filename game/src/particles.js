@@ -2,7 +2,7 @@
 export const particles = [];
 export const popups = [];
 export const wrongMarks = [];
-const SPARK_COLS = ['#ffd166', '#ff5d73', '#1fb6a6', '#fff6e8', '#ffb43a'];
+const SPARK_COLS = ['#ffd166', '#ff5d73', '#ff8a3d', '#fff6e8', '#c98a3d'];
 export function burstAt(x, y, side, count = 26) {
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + Math.random() * 0.4;

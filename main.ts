@@ -1,5 +1,5 @@
 // Twinlight Atelier — Spot the Difference, hand-in program (Node 22, standard
-// library only). The game itself is the static site under game/: six
+// library only). The game itself is the static site under game/: twelve
 // photorealistic twin pictures with programmatic differences, all local. This program copies
 // game/ and screenshots/ beside this file into /output (MAKEFUN_OUTPUT_DIR
 // stands in for /output outside the grader) and writes /output/dossier.json

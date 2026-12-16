@@ -1,4 +1,4 @@
-// Scene catalogue: six everyday photorealistic twin pictures, their
+// Scene catalogue: twelve everyday photorealistic twin pictures, their
 // difference pools and rising difficulty. Coordinates are panel-local
 // (608 x 512). Each scene ships one local photo (game/photos/); the right
 // twin applies each active difference as a small programmatic edit
@@ -11,7 +11,7 @@
 // The rest stay deceptive-but-findable so a good player makes progress.
 export const SCENES = [
   {
-    id: 'kitchen', name: 'Kitchen Counter', sub: 'spice jars, kettle and sliced bread', play: 8, time: 140, difficulty: 1,
+    id: 'kitchen', name: 'Kitchen Counter', sub: 'spice jars, kettle and sliced bread', play: 8, time: 120, difficulty: 1,
     photo: 'photos/kitchen.jpg',
     diffs: [
       { id: 'tile', x: 475, y: 125, r: 24, hidden: true, label: 'one backsplash tile darker', edit: { type: 'dim', amt: 0.8, w: 46, h: 46 } },
@@ -29,7 +29,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'market', name: 'Street Market', sub: 'fruit crates and price tags', play: 9, time: 160, difficulty: 2,
+    id: 'market', name: 'Street Market', sub: 'fruit crates and price tags', play: 9, time: 120, difficulty: 2,
     photo: 'photos/market.jpg',
     diffs: [
       { id: 'awning', x: 335, y: 32, r: 24, hidden: true, label: 'one awning stripe darker', edit: { type: 'dim', amt: 0.76, w: 34, h: 64 } },
@@ -48,7 +48,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'living', name: 'Cosy Living Room', sub: 'sofa, bookshelf and lamplight', play: 10, time: 175, difficulty: 2,
+    id: 'living', name: 'Cosy Living Room', sub: 'sofa, bookshelf and lamplight', play: 10, time: 120, difficulty: 2,
     photo: 'photos/living.jpg',
     diffs: [
       { id: 'bookspine', x: 520, y: 128, r: 22, hidden: true, label: 'books on one shelf darker', edit: { type: 'dim', amt: 0.68, w: 28, h: 54 } },
@@ -67,7 +67,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'cafe', name: 'Café Table', sub: 'teapot, macarons and croissants', play: 10, time: 185, difficulty: 3,
+    id: 'cafe', name: 'Café Table', sub: 'teapot, macarons and croissants', play: 10, time: 30, difficulty: 3,
     photo: 'photos/cafe.jpg',
     diffs: [
       { id: 'pendant', x: 300, y: 72, r: 26, hidden: true, label: 'pendant lamp dimmer', edit: { type: 'dim', amt: 0.78, w: 74, h: 46 } },
@@ -86,7 +86,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'desk', name: 'Cluttered Desk', sub: 'monitor, sticky notes and cold coffee', play: 11, time: 205, difficulty: 3,
+    id: 'desk', name: 'Cluttered Desk', sub: 'monitor, sticky notes and cold coffee', play: 11, time: 30, difficulty: 3,
     photo: 'photos/desk.jpg',
     diffs: [
       { id: 'icon', x: 305, y: 232, r: 24, hidden: true, label: 'one screen tile changed colour', edit: { type: 'hue', deg: 75, w: 46, h: 42 } },
@@ -106,13 +106,13 @@ export const SCENES = [
     ],
   },
   {
-    id: 'supermarket', name: 'Supermarket Aisle', sub: 'cans, cartons and a full trolley', play: 12, time: 220, difficulty: 4,
+    id: 'supermarket', name: 'Supermarket Aisle', sub: 'cans, cartons and a full trolley', play: 12, time: 30, difficulty: 4,
     photo: 'photos/supermarket.jpg',
     diffs: [
       { id: 'jar', x: 72, y: 205, r: 22, hidden: true, label: 'one jar tinted', edit: { type: 'hue', deg: 48, w: 36, h: 50 } },
       { id: 'carton', x: 25, y: 300, r: 22, hidden: true, label: 'milk carton greyer', edit: { type: 'dim', amt: 0.84, w: 36, h: 72 } },
       { id: 'pricetag', x: 118, y: 245, r: 20, hidden: true, label: 'price tag darker', edit: { type: 'dim', amt: 0.78, w: 38, h: 22 } },
-      { id: 'floortile', x: 300, y: 455, r: 24, hidden: true, label: 'floor tile darker', edit: { type: 'dim', amt: 0.86, w: 58, h: 42 } },
+      { id: 'floortile', x: 300, y: 455, r: 24, hidden: true, label: 'floor tile darker', edit: { type: 'dim', amt: 0.9, w: 48, h: 34 } },
       { id: 'ceilinglight', x: 305, y: 42, r: 26, hidden: true, label: 'ceiling light dimmer', edit: { type: 'dim', amt: 0.82, w: 88, h: 36 } },
       { id: 'bananas', x: 530, y: 425, r: 28, label: 'trolley bananas paler', edit: { type: 'desat', sat: 0.32, w: 58, h: 62 } },
       { id: 'breadbag', x: 545, y: 465, r: 28, label: 'bread bag tinted', edit: { type: 'hue', deg: 38, w: 72, h: 72 } },
@@ -126,7 +126,121 @@ export const SCENES = [
       { id: 'breadleft', x: 35, y: 455, r: 28, label: 'bread loaves tinted', edit: { type: 'hue', deg: 38, w: 72, h: 62 } },
     ],
   },
+
+  {
+    id: 'bakery', name: 'Bakery Counter', sub: 'croissants, jam jars and brass scales', play: 9, time: 120, difficulty: 2,
+    photo: 'photos/bakery.jpg',
+    diffs: [
+      { id: 'tile', x: 420, y: 150, r: 24, hidden: true, label: 'one wall tile darker', edit: { type: 'dim', amt: 0.82, w: 44, h: 44 } },
+      { id: 'jamjar', x: 500, y: 278, r: 22, hidden: true, label: 'one jam jar changed colour', edit: { type: 'hue', deg: 55, w: 30, h: 44 } },
+      { id: 'pendant', x: 278, y: 52, r: 24, hidden: true, label: 'middle pendant lamp dimmer', edit: { type: 'dim', amt: 0.74, w: 62, h: 48 } },
+      { id: 'dial', x: 128, y: 318, r: 22, hidden: true, label: 'scale dial blurred', edit: { type: 'blur', px: 2.6, w: 42, h: 42 } },
+      { id: 'walnuts', x: 452, y: 398, r: 22, hidden: true, label: 'walnut bowl paler', edit: { type: 'desat', sat: 0.35, w: 46, h: 34 } },
+      { id: 'baguette', x: 38, y: 268, r: 28, label: 'baguettes paler', edit: { type: 'desat', sat: 0.4, w: 52, h: 84 } },
+      { id: 'croissants', x: 262, y: 392, r: 30, label: 'croissants paler', edit: { type: 'desat', sat: 0.38, w: 88, h: 62 } },
+      { id: 'tarts', x: 388, y: 318, r: 28, label: 'fruit tarts tinted', edit: { type: 'hue', deg: 48, w: 84, h: 48 } },
+      { id: 'paperbags', x: 562, y: 392, r: 28, label: 'paper bags darker', edit: { type: 'dim', amt: 0.78, w: 72, h: 84 } },
+      { id: 'loaf', x: 132, y: 398, r: 28, label: 'round loaf tinted', edit: { type: 'hue', deg: 36, w: 72, h: 56 } },
+      { id: 'cinnamon', x: 62, y: 448, r: 22, label: 'cinnamon sticks missing', edit: { type: 'clone', dx: 54, dy: 2, w: 44, h: 24 } },
+      { id: 'linen', x: 478, y: 442, r: 26, label: 'linen cloth tinted', edit: { type: 'hue', deg: 70, sat: 1.6, tint: 'rgba(255,170,90,0.30)', w: 74, h: 44 } },
+    ],
+  },
+  {
+    id: 'bookshop', name: 'Old Bookshop', sub: 'ladders, globes and lamplight', play: 10, time: 30, difficulty: 3,
+    photo: 'photos/bookshop.jpg',
+    diffs: [
+      { id: 'spine', x: 190, y: 96, r: 22, hidden: true, label: 'books on one shelf darker', edit: { type: 'dim', amt: 0.66, w: 34, h: 56 } },
+      { id: 'rung', x: 52, y: 300, r: 22, hidden: true, label: 'ladder side darker', edit: { type: 'dim', amt: 0.7, w: 30, h: 64 } },
+      { id: 'owl', x: 492, y: 302, r: 20, hidden: true, label: 'owl ornament darker', edit: { type: 'dim', amt: 0.62, w: 28, h: 34 } },
+      { id: 'magnifier', x: 578, y: 228, r: 22, hidden: true, label: 'magnifying glass blurred', edit: { type: 'blur', px: 2.8, w: 40, h: 40 } },
+      { id: 'artframe', x: 252, y: 168, r: 24, hidden: true, label: 'framed print faded', edit: { type: 'desat', sat: 0.3, w: 56, h: 68 } },
+      { id: 'globe', x: 368, y: 342, r: 30, label: 'globe tinted', edit: { type: 'hue', deg: 52, w: 78, h: 78 } },
+      { id: 'lamp', x: 262, y: 288, r: 28, label: 'reading lamp dimmer', edit: { type: 'dim', amt: 0.74, w: 66, h: 56 } },
+      { id: 'fern', x: 452, y: 352, r: 28, label: 'fern paler', edit: { type: 'desat', sat: 0.32, w: 72, h: 62 } },
+      { id: 'bookstack', x: 228, y: 362, r: 28, label: 'book stack tinted', edit: { type: 'hue', deg: 44, w: 72, h: 62 } },
+      { id: 'throw', x: 548, y: 468, r: 28, label: 'throw blanket tinted', edit: { type: 'hue', deg: 58, w: 76, h: 62 } },
+      { id: 'chair', x: 520, y: 428, r: 26, label: 'armchair darker', edit: { type: 'dim', amt: 0.76, w: 72, h: 56 } },
+      { id: 'circleart', x: 368, y: 208, r: 26, label: 'circle print tinted', edit: { type: 'hue', deg: 66, w: 58, h: 66 } },
+    ],
+  },
+  {
+    id: 'greenhouse', name: 'Greenhouse Bench', sub: 'seedlings, terracotta and glass jars', play: 11, time: 30, difficulty: 3,
+    photo: 'photos/greenhouse.jpg',
+    diffs: [
+      { id: 'label', x: 288, y: 238, r: 20, hidden: true, label: 'one seed label darker', edit: { type: 'dim', amt: 0.68, w: 30, h: 26 } },
+      { id: 'hangpot', x: 428, y: 118, r: 24, hidden: true, label: 'hanging plant paler', edit: { type: 'desat', sat: 0.3, w: 56, h: 66 } },
+      { id: 'jarlid', x: 512, y: 292, r: 22, hidden: true, label: 'glass jar darker', edit: { type: 'dim', amt: 0.74, w: 44, h: 48 } },
+      { id: 'smallpot', x: 392, y: 352, r: 20, hidden: true, label: 'one seedling pot tinted', edit: { type: 'hue', deg: 52, w: 36, h: 40 } },
+      { id: 'toolhandle', x: 148, y: 408, r: 20, hidden: true, label: 'tool handle changed colour', edit: { type: 'hue', deg: 80, sat: 1.6, w: 52, h: 26 } },
+      { id: 'wateringcan', x: 32, y: 342, r: 28, label: 'watering can turned copper', edit: { type: 'brighten', amt: 1.35, tint: 'rgba(255,150,70,0.42)', w: 58, h: 72 } },
+      { id: 'potstack', x: 562, y: 428, r: 28, label: 'terracotta stack darker', edit: { type: 'dim', amt: 0.76, w: 72, h: 84 } },
+      { id: 'seedlings', x: 188, y: 288, r: 28, label: 'seedling leaves paler', edit: { type: 'desat', sat: 0.3, w: 76, h: 62 } },
+      { id: 'notebook', x: 152, y: 402, r: 26, label: 'garden notebook tinted', edit: { type: 'hue', deg: 64, sat: 1.5, tint: 'rgba(255,190,110,0.28)', w: 76, h: 44 } },
+      { id: 'stool', x: 428, y: 438, r: 26, label: 'wooden stool darker', edit: { type: 'dim', amt: 0.74, w: 76, h: 72 } },
+      { id: 'gloves', x: 512, y: 262, r: 24, label: 'gardening gloves tinted', edit: { type: 'hue', deg: 58, w: 56, h: 44 } },
+      { id: 'pebblejar', x: 168, y: 348, r: 24, label: 'pebble jar paler', edit: { type: 'desat', sat: 0.35, w: 48, h: 56 } },
+      { id: 'basilrow', x: 352, y: 288, r: 26, label: 'herb row tinted', edit: { type: 'hue', deg: 42, w: 72, h: 56 } },
+    ],
+  },
+  {
+    id: 'toyshop', name: 'Vintage Toy Shop', sub: 'kites, robots and teddy bears', play: 12, time: 30, difficulty: 4,
+    photo: 'photos/toyshop.jpg',
+    diffs: [
+      { id: 'marblejar', x: 118, y: 158, r: 22, hidden: true, label: 'one marble jar tinted', edit: { type: 'hue', deg: 58, w: 36, h: 52 } },
+      { id: 'robot', x: 468, y: 152, r: 22, hidden: true, label: 'one tin robot darker', edit: { type: 'dim', amt: 0.68, w: 36, h: 56 } },
+      { id: 'carriage', x: 262, y: 238, r: 22, hidden: true, label: 'one train carriage tinted', edit: { type: 'hue', deg: 52, w: 56, h: 36 } },
+      { id: 'block', x: 88, y: 368, r: 20, hidden: true, label: 'one building block tinted', edit: { type: 'hue', deg: 74, w: 36, h: 36 } },
+      { id: 'top', x: 338, y: 458, r: 20, hidden: true, label: 'one spinning top darker', edit: { type: 'dim', amt: 0.66, w: 34, h: 34 } },
+      { id: 'yellowkite', x: 198, y: 82, r: 30, label: 'yellow kite changed colour', edit: { type: 'hue', deg: 62, w: 84, h: 96 } },
+      { id: 'teddy', x: 368, y: 298, r: 28, label: 'teddy bear paler', edit: { type: 'desat', sat: 0.34, w: 56, h: 66 } },
+      { id: 'redcar', x: 498, y: 308, r: 24, label: 'toy car changed colour', edit: { type: 'hue', deg: 78, w: 52, h: 34 } },
+      { id: 'dollhouse', x: 338, y: 372, r: 30, label: 'dollhouse darker', edit: { type: 'dim', amt: 0.76, w: 84, h: 76 } },
+      { id: 'bluetruck', x: 88, y: 468, r: 28, label: 'blue truck tinted', edit: { type: 'hue', deg: 56, w: 84, h: 52 } },
+      { id: 'greentruck', x: 168, y: 468, r: 26, label: 'green truck paler', edit: { type: 'desat', sat: 0.32, w: 66, h: 48 } },
+      { id: 'bluekite', x: 522, y: 82, r: 30, label: 'blue kite tinted', edit: { type: 'hue', deg: 48, w: 84, h: 96 } },
+      { id: 'train', x: 42, y: 238, r: 26, label: 'toy train tinted', edit: { type: 'hue', deg: 44, w: 72, h: 42 } },
+      { id: 'blocksrow', x: 188, y: 368, r: 28, label: 'block tower tinted', edit: { type: 'hue', deg: 40, w: 76, h: 66 } },
+    ],
+  },
+  {
+    id: 'bathroom', name: 'Bathroom Shelf', sub: 'amber bottles, towels and handmade soap', play: 8, time: 120, difficulty: 1,
+    photo: 'photos/bathroom.jpg',
+    diffs: [
+      { id: 'tile', x: 520, y: 150, r: 24, hidden: true, label: 'one wall tile darker', edit: { type: 'dim', amt: 0.84, w: 46, h: 46 } },
+      { id: 'bottle', x: 142, y: 262, r: 22, hidden: true, label: 'one amber bottle darker', edit: { type: 'dim', amt: 0.66, w: 40, h: 72 } },
+      { id: 'toothbrush', x: 318, y: 292, r: 20, hidden: true, label: 'toothbrush changed colour', edit: { type: 'hue', deg: 85, sat: 1.8, w: 34, h: 66 } },
+      { id: 'cottonjar', x: 152, y: 368, r: 22, hidden: true, label: 'cotton bud jar paler', edit: { type: 'desat', sat: 0.3, w: 44, h: 58 } },
+      { id: 'towels', x: 38, y: 318, r: 30, label: 'folded towels tinted', edit: { type: 'hue', deg: 52, w: 72, h: 96 } },
+      { id: 'mirror', x: 304, y: 52, r: 28, label: 'mirror glass dimmer', edit: { type: 'dim', amt: 0.8, w: 96, h: 72 } },
+      { id: 'soaps', x: 428, y: 352, r: 28, label: 'soap stack tinted', edit: { type: 'hue', deg: 58, w: 84, h: 62 } },
+      { id: 'fern', x: 538, y: 292, r: 28, label: 'fern paler', edit: { type: 'desat', sat: 0.3, w: 76, h: 72 } },
+      { id: 'amberbottle', x: 438, y: 282, r: 26, label: 'amber bottle tinted', edit: { type: 'hue', deg: 46, w: 48, h: 76 } },
+      { id: 'dish', x: 252, y: 408, r: 22, label: 'small dish missing', edit: { type: 'clone', dx: 56, dy: 0, w: 48, h: 28 } },
+      { id: 'brush', x: 522, y: 402, r: 24, label: 'wooden brush darker', edit: { type: 'dim', amt: 0.7, w: 56, h: 34 } },
+      { id: 'cottonballs', x: 588, y: 378, r: 24, label: 'cotton balls tinted', edit: { type: 'hue', deg: 66, sat: 1.7, tint: 'rgba(255,170,120,0.35)', w: 48, h: 48 } },
+    ],
+  },
+  {
+    id: 'barber', name: 'Barber Shop', sub: 'tonic bottles, combs and warm bulbs', play: 10, time: 30, difficulty: 3,
+    photo: 'photos/barber.jpg',
+    diffs: [
+      { id: 'bulb', x: 352, y: 52, r: 20, hidden: true, label: 'one mirror bulb dimmer', edit: { type: 'dim', amt: 0.62, w: 32, h: 32 } },
+      { id: 'shelfbottle', x: 522, y: 128, r: 22, hidden: true, label: 'one shelf bottle tinted', edit: { type: 'hue', deg: 54, w: 34, h: 52 } },
+      { id: 'knob', x: 88, y: 428, r: 20, hidden: true, label: 'drawer knob dimmer', edit: { type: 'dim', amt: 0.6, w: 34, h: 28 } },
+      { id: 'jar', x: 428, y: 208, r: 22, hidden: true, label: 'one counter jar paler', edit: { type: 'desat', sat: 0.32, w: 40, h: 44 } },
+      { id: 'floortile', x: 392, y: 478, r: 24, hidden: true, label: 'one floor tile darker', edit: { type: 'dim', amt: 0.8, w: 58, h: 42 } },
+      { id: 'clock', x: 42, y: 52, r: 28, label: 'wall clock tinted', edit: { type: 'hue', deg: 44, w: 72, h: 72 } },
+      { id: 'plant', x: 32, y: 322, r: 28, label: 'counter plant paler', edit: { type: 'desat', sat: 0.3, w: 62, h: 72 } },
+      { id: 'towels', x: 112, y: 332, r: 28, label: 'striped towels tinted', edit: { type: 'hue', deg: 56, w: 76, h: 72 } },
+      { id: 'combs', x: 192, y: 282, r: 26, label: 'combs darker', edit: { type: 'dim', amt: 0.7, w: 62, h: 72 } },
+      { id: 'chair', x: 552, y: 362, r: 30, label: 'leather chair tinted', edit: { type: 'hue', deg: 38, w: 92, h: 96 } },
+      { id: 'spray', x: 148, y: 322, r: 22, label: 'spray bottle brighter', edit: { type: 'brighten', amt: 1.45, w: 34, h: 58 } },
+      { id: 'tray', x: 262, y: 342, r: 26, label: 'scissor tray blurred', edit: { type: 'blur', px: 2.6, w: 84, h: 44 } },
+    ],
+  },
 ];
+// Twelve scenes in a rising difficulty ramp, easiest first.
+SCENES.sort((a, b) => a.difficulty - b.difficulty);
 export function sceneByIndex(index) { return SCENES[((index % SCENES.length) + SCENES.length) % SCENES.length]; }
 export function totalDifferences() { return SCENES.reduce((sum, s) => sum + s.play, 0); }
 export function hiddenPerRun(scene) { return Math.round(scene.play / 3); }

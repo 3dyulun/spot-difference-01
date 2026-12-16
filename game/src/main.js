@@ -39,7 +39,7 @@ function boot() {
   if (booted) return;
   booted = true;
   if (shot >= 1 && shot <= 4) stageShot(shot);
-  else if (sceneParam >= 1 && sceneParam <= 6) { startScene(sceneParam - 1, 20261215); state.frozen = true; }
+  else if (sceneParam >= 1 && sceneParam <= SCENES.length) { startScene(sceneParam - 1, 20261215); state.frozen = true; }
   else startScene(0);
   if (params.get('autotest') === '1') {
     const failures = runAutopilot();

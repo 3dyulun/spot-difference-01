@@ -1,10 +1,10 @@
 // Mouse, touch and keyboard input: panel clicks mark differences, the strip
-// picks scenes, buttons and keys drive hint, pause, restart and mute.
-import { VIEW_W, VIEW_H, PANEL, STRIP, BUTTONS, panelX } from './config.js';
+// picks scenes, pills pick Classic, Blitz or Zen, scroll zooms the lens.
+import { VIEW_W, VIEW_H, PANEL, MODES, stripCard, BUTTONS, panelX } from './config.js';
 import { SCENES } from './scenes.js';
-import { state, markAt, useHint, startScene, restartScene, nextScene, togglePause } from './world.js';
-import { pointer } from './render.js';
-import { toggleMute, playClick, unlockAudio } from './audio.js';
+import { state, markAt, useHint, startScene, restartScene, nextScene, togglePause, setMode } from './world.js';
+import { pointer, lens } from './render.js';
+import { toggleMute, playClick, unlockAudio, startAmbience } from './audio.js';
 
 function toView(canvas, event) {
   const rect = canvas.getBoundingClientRect();
@@ -21,9 +21,11 @@ export function handleTap(p) {
   if (state.phase === 'won' && inside(p, BUTTONS.next)) { nextScene(); playClick(); return 'next'; }
   if (state.phase === 'lost' && inside(p, BUTTONS.retry)) { restartScene(); playClick(); return 'retry'; }
   if (state.phase === 'paused' && inside(p, BUTTONS.resume)) { togglePause(); playClick(); return 'resume'; }
+  for (const m of MODES) {
+    if (inside(p, m)) { setMode(m.id); playClick(); return 'mode'; }
+  }
   for (let i = 0; i < SCENES.length; i++) {
-    const card = { x: STRIP.x + i * (STRIP.cardW + STRIP.gap), y: STRIP.y, w: STRIP.cardW, h: STRIP.cardH };
-    if (inside(p, card)) { startScene(i); playClick(); return 'scene'; }
+    if (inside(p, stripCard(i))) { startScene(i); playClick(); return 'scene'; }
   }
   for (const side of [0, 1]) {
     const lx = p.x - panelX(side), ly = p.y - PANEL.y;
@@ -39,6 +41,11 @@ export function handleKey(key) {
   if (k === 'p' || k === ' ') { togglePause(); return 'pause'; }
   if (k === 'r') { restartScene(); return 'restart'; }
   if (k === 'm') { toggleMute(); return 'mute'; }
+  if (k === 'b') {
+    const order = ['classic', 'blitz', 'zen'];
+    setMode(order[(order.indexOf(state.mode) + 1) % order.length]);
+    return 'mode';
+  }
   if (k === 'enter' && state.phase === 'won') { nextScene(); return 'next'; }
   if (k === 'enter' && state.phase === 'lost') { restartScene(); return 'retry'; }
   const n = Number.parseInt(k, 10);
@@ -54,8 +61,13 @@ export function attachInput(canvas) {
   canvas.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     unlockAudio();
+    startAmbience();
     handleTap(toView(canvas, event));
   });
+  canvas.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    lens.zoom = Math.min(3.4, Math.max(1.3, lens.zoom - Math.sign(event.deltaY) * 0.25));
+  }, { passive: false });
   window.addEventListener('keydown', (event) => {
     unlockAudio();
     if (event.repeat) return;

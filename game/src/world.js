@@ -1,11 +1,12 @@
-// Game state and rules: the hunt itself. Marking, hints, timer, lives, streaks,
+// Game state and rules: the hunt itself, in Classic, Blitz and Zen modes.
+// Marking, hints, timer, lives, streaks, fever combos,
 // score, win and lose. Rendering and input read this state; they never own it.
-import { TUNING } from './config.js';
+import { TUNING, classicSecondsFor, isHardScene, formatClock } from './config.js';
 import { SCENES, sceneByIndex, hiddenPerRun } from './scenes.js';
 import { shuffledCopy } from './random.js';
 import { makeRng, pickSubset } from './random.js';
 import { burstAt, popupAt, wrongAt, clearEffects, updateEffects } from './particles.js';
-import { playFind, playWrong, playHint, playWin, playLose, playTick } from './audio.js';
+import { playFind, playWrong, playHint, playWin, playLose, playTick, playFever } from './audio.js';
 
 export const state = {
   sceneIndex: 0,
@@ -32,6 +33,11 @@ export const state = {
   stars: 0,
   winBonus: 0,
   completed: new Set(),
+  mode: 'classic',       // classic | blitz | zen
+  findsThisRun: 0,       // finds since the last earned hint
+  blitzLeft: 0,          // shared Blitz clock across scenes
+  blitzScore: 0,         // running Blitz total
+  fever: false,
   frozen: false,         // screenshot staging: timer held, animations still run
   seed: 1,
   lastTickSecond: -1,
@@ -59,10 +65,12 @@ export function startScene(index, seed) {
   state.foundAt = new Map();
   state.phase = 'playing';
   state.score = 0;
-  state.timeLimit = state.scene.time;
-  state.timeLeft = state.scene.time;
+  state.timeLimit = classicSecondsFor(state.scene);
+  state.timeLeft = state.timeLimit;
   state.lives = TUNING.lives;
   state.hints = TUNING.hints;
+  state.findsThisRun = 0;
+  state.fever = false;
   state.streak = 0;
   state.bestStreak = 0;
   state.mistakes = 0;
@@ -74,10 +82,23 @@ export function startScene(index, seed) {
   state.winBonus = 0;
   state.lastTickSecond = -1;
   clearEffects();
-  say('Find ' + state.active.length + ' differences — a third are deeply hidden', 3.4);
+  say(state.mode === 'blitz'
+    ? 'Blitz: find as many as you can before the shared clock runs out'
+    : state.mode === 'zen'
+      ? 'Zen hunt: no clock, no hearts, just your eyes'
+      : 'Find ' + state.active.length + ' differences in ' + formatClock(state.timeLimit) +
+        (isHardScene(state.scene) ? ' — half a minute, no dawdling' : ' — a third are deeply hidden'), 3.4);
   return state.scene;
 }
-export function restartScene() { return startScene(state.sceneIndex); }
+export function setMode(mode) {
+  state.mode = mode;
+  if (mode === 'blitz') { state.blitzLeft = TUNING.blitzSeconds; state.blitzScore = 0; }
+  return startScene(state.sceneIndex);
+}
+export function restartScene() {
+  if (state.mode === 'blitz') { state.blitzLeft = TUNING.blitzSeconds; state.blitzScore = 0; }
+  return startScene(state.sceneIndex);
+}
 export function nextScene() { return startScene(state.sceneIndex + 1); }
 export function togglePause() {
   if (state.phase === 'playing') state.phase = 'paused';
@@ -100,13 +121,26 @@ export function markAt(x, y, side) {
     state.foundAt.set(best.id, state.clock);
     state.streak += 1;
     state.bestStreak = Math.max(state.bestStreak, state.streak);
-    const gained = TUNING.findScore + (state.streak - 1) * TUNING.streakStep + (best.hidden ? 100 : 0);
+    const wasFever = state.fever;
+    state.fever = state.streak >= TUNING.feverAt;
+    if (state.fever && !wasFever) playFever();
+    let gained = TUNING.findScore + (state.streak - 1) * TUNING.streakStep + (best.hidden ? 100 : 0);
+    if (state.fever) gained *= 2;
+    if (state.mode === 'blitz') gained += TUNING.blitzBonusPerFind;
     state.score += gained;
+    state.findsThisRun += 1;
+    if (state.findsThisRun >= TUNING.hintEveryFinds && state.hints < TUNING.maxHints) {
+      state.findsThisRun = 0;
+      state.hints += 1;
+      say('Hint earned back — ' + state.hints + ' in hand', 2.2);
+    }
     if (state.hintTarget && state.hintTarget.id === best.id) state.hintTarget = null;
     burstAt(best.x, best.y, 0);
     burstAt(best.x, best.y, 1);
     popupAt(best.x, best.y, side,
-      (best.hidden ? 'HIDDEN +' : '+') + gained + (state.streak >= 3 ? '  COMBO x' + state.streak : ''));
+      (best.hidden ? 'HIDDEN +' : '+') + gained +
+      (state.fever ? '  FEVER x' + state.streak : state.streak >= 3 ? '  COMBO x' + state.streak : ''),
+      state.fever ? '#ff8a3d' : '#ffd166');
     playFind(state.streak);
     const left = remainingCount();
     if (left === 0) winScene();
@@ -122,14 +156,25 @@ export function markAt(x, y, side) {
   }
   state.mistakes += 1;
   state.streak = 0;
+  state.fever = false;
+  wrongAt(x, y, side);
+  playWrong();
+  if (state.mode === 'zen') {
+    popupAt(x, y, side, 'not there', '#ffb8a8');
+    say('Not there — take your time');
+    return { result: 'wrong', lives: state.lives };
+  }
   state.lives -= 1;
   state.score = Math.max(0, state.score - TUNING.wrongScorePenalty);
-  state.timeLeft = Math.max(0, state.timeLeft - TUNING.wrongTimePenalty);
-  wrongAt(x, y, side);
-  popupAt(x, y, side, '-' + TUNING.wrongTimePenalty + 's  -' + TUNING.wrongScorePenalty, '#ff8095');
-  playWrong();
+  const timePenalty = state.mode === 'blitz' ? 6
+    : isHardScene(state.scene) ? TUNING.wrongTimePenaltyHard : TUNING.wrongTimePenalty;
+  if (state.mode === 'blitz') state.blitzLeft = Math.max(0, state.blitzLeft - timePenalty);
+  else state.timeLeft = Math.max(0, state.timeLeft - timePenalty);
+  popupAt(x, y, side,
+    '-' + timePenalty + 's  -' + TUNING.wrongScorePenalty, '#ff8095');
   if (state.lives <= 0) loseScene('Out of hearts');
-  else if (state.timeLeft <= 0) loseScene('Out of time');
+  else if (state.mode !== 'blitz' && state.timeLeft <= 0) loseScene('Out of time');
+  else if (state.mode === 'blitz' && state.blitzLeft <= 0) loseScene('Blitz clock done');
   else say('Not there — ' + state.lives + (state.lives === 1 ? ' heart' : ' hearts') + ' left');
   return { result: 'wrong', lives: state.lives };
 }
@@ -149,9 +194,19 @@ export function useHint() {
   return state.hintTarget;
 }
 function winScene() {
-  state.phase = 'won';
   state.completed.add(state.sceneIndex);
-  const timeBonus = Math.ceil(state.timeLeft) * TUNING.timeBonusPerSecond;
+  if (state.mode === 'blitz') {
+    state.blitzScore += state.score;
+    const cleared = state.scene.name;
+    startScene(state.sceneIndex + 1);
+    say(cleared + ' cleared — next twin, clock still running', 3);
+    playWin();
+    return;
+  }
+  state.phase = 'won';
+  const timeBonus = state.mode === 'zen' ? 0
+    : Math.ceil(state.timeLeft) *
+      (isHardScene(state.scene) ? TUNING.timeBonusPerSecondHard : TUNING.timeBonusPerSecond);
   const cleanBonus = state.mistakes === 0 ? TUNING.noMistakeBonus : 0;
   state.winBonus = timeBonus + cleanBonus;
   state.score += state.winBonus;
@@ -170,6 +225,21 @@ export function tick(dt) {
   state.clock += dt;
   updateEffects(dt);
   if (state.phase !== 'playing' || state.frozen) return;
+  if (state.mode === 'zen') return;
+  if (state.mode === 'blitz') {
+    state.blitzLeft -= dt;
+    const bw = Math.ceil(state.blitzLeft);
+    if (bw <= 10 && bw >= 1 && bw !== state.lastTickSecond) {
+      state.lastTickSecond = bw;
+      playTick();
+    }
+    if (state.blitzLeft <= 0) {
+      state.blitzLeft = 0;
+      state.blitzScore += state.score;
+      loseScene('Blitz clock done');
+    }
+    return;
+  }
   state.timeLeft -= dt;
   const whole = Math.ceil(state.timeLeft);
   if (whole <= 10 && whole >= 1 && whole !== state.lastTickSecond) {

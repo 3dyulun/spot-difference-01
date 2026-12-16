@@ -43,6 +43,23 @@ export function playTick() { tone(980, 0, 0.06, 'square', 0.035); }
 export function playWin() {
   [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, i * 0.11, 0.34, 'triangle', 0.14));
 }
+export function playFever() {
+  [880, 1108, 1318, 1760].forEach((f, i) => tone(f, i * 0.06, 0.22, 'triangle', 0.12));
+}
+// A soft atelier ambience: slow warm chords under the hunt, started on the
+// first user gesture and silenced with the mute button.
+let ambienceTimer = null;
+export function startAmbience() {
+  if (ambienceTimer || !ensureAudio()) return;
+  const chords = [[261, 329, 392], [220, 261, 329], [174, 220, 261], [196, 246, 293]];
+  let step = 0;
+  const play = () => {
+    if (!muted) chords[step % chords.length].forEach((f) => tone(f, 0, 3.8, 'sine', 0.022));
+    step += 1;
+  };
+  play();
+  ambienceTimer = setInterval(play, 4000);
+}
 export function playLose() {
   [392, 330, 262].forEach((f, i) => tone(f, i * 0.16, 0.3, 'triangle', 0.11));
 }

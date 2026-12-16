@@ -4,21 +4,29 @@
 
 # Twinlight Atelier — Spot the Difference
 
-A photorealistic spot-the-difference game set in everyday places. Six twin
-pictures hang side by side in the atelier — a kitchen counter, a street
-market stall, a cosy living room, a café table, a cluttered desk and a
-supermarket aisle — and the right-hand twin is never quite the same as the
-original. Each scene is one local photo; the differences are small
+A photorealistic spot-the-difference game set in everyday places. Twelve twin
+pictures hang side by side in the atelier — a kitchen counter, a bathroom
+shelf, a street market stall, a cosy living room, a bakery counter, a café
+table, a cluttered desk, an old bookshop, a greenhouse bench, a barber shop,
+a supermarket aisle and a vintage toy shop — and the right-hand twin is
+never quite the same as the original. Each scene is one local photo; the differences are small
 programmatic edits applied on canvas at exact coordinates, feathered so
 their edges vanish. No audio files, no network: everything ships locally.
 
 ## How it plays
 
+- Three modes: Classic against the scene clock, Blitz with one shared
+  90-second clock rolling scene to scene for a running total, and Zen with
+  no clock and no hearts. The Classic clock is tight by design: scenes
+  under 3 stars get two minutes, scenes at 3 stars and up get half a
+  minute, and every scene card shows its limit before you start.
 - Click or tap a difference in either picture to ring it on both twins, with a
-  sparkle burst, a score popup and a combo counter for finds in a row.
+  sparkle burst, a score popup and a combo counter for finds in a row. A
+  combo of five turns FEVER and doubles every find until a wrong click.
 - The big counter always shows how many you have found and how many remain.
-- Each scene hides 8 to 12 differences, drawn from a slightly larger pool and
-  shuffled every run, so a replay is a fresh hunt. Difficulty rises by scene.
+- Each of the twelve scenes hides 8 to 12 differences, drawn from a larger
+  pool of 155 and shuffled every run, so a replay is a fresh hunt. The strip
+  under the twins runs in a rising difficulty ramp, easiest first.
 - The differences are deceptive on purpose: one jar in a row tinted, a
   spatula quietly gone, bananas a shade paler, a knob a touch dimmer. At a
   glance the twins look identical — only careful scanning gives them away.
@@ -27,17 +35,25 @@ their edges vanish. No audio files, no network: everything ships locally.
   one tile in the backsplash grid, one spice jar among nine, one price tag
   on the shelf edge, one tile on the monitor, one book spine on the shelf.
   Hidden finds pay a 100-point bonus, and hints hunt them first.
-- Wrong clicks cost a heart, 12 seconds and 40 points. Three hearts, two hints.
+- Wrong clicks cost a heart and 40 points, plus 12 seconds on a two-minute
+  scene or 5 seconds on a half-minute scene in Classic, 6 seconds of the
+  shared clock in Blitz, and nothing in Zen. Three hearts to start.
 - A hint pulses rings on both pictures around one remaining hidden
-  difference and costs 150 points.
-- Beat the clock for a time bonus, hunt clean for a no-mistake bonus, and earn
-  up to three stars per scene. Run out of time or hearts and the scene ends.
-- Pick any scene from the strip under the pictures; finished scenes earn a star.
+  difference and costs 150 points. Every five finds earns a hint back, up to
+  three in hand, so a hot streak refills itself.
+- Beat the clock for a time bonus (5 points per second to spare on a
+  two-minute scene, 20 on a half-minute scene), hunt clean for a
+  no-mistake bonus, and earn up to three stars per scene. Run out of time
+  or hearts and the scene ends.
+- Pick any scene from the two-row strip under the pictures; finished scenes
+  earn a star. Scroll to zoom the magnifier lens, and a soft atelier
+  ambience plays under the hunt once sound is unlocked.
 
 ## Controls
 
-- Mouse or touch: click a difference, buttons and scene cards
-- `H` hint, `P` pause, `R` restart, `1`–`6` choose scene, `M` mute, `Enter` next scene
+- Mouse or touch: click a difference, buttons, scene cards and mode pills
+- Scroll wheel zooms the magnifier lens
+- `H` hint, `P` pause, `R` restart, `B` switch mode, `1`–`9` choose scene, `M` mute, `Enter` next scene
 
 ## Run it
 
@@ -54,8 +70,8 @@ proves every scene is winnable through the real marking path.
 
 - `game/index.html` — page shell, loads only local files
 - `game/src/config.js` — layout and tuning constants
-- `game/src/scenes.js` — the six scenes, photo paths and difference pools
-- `game/photos/` — the six photorealistic scene photos
+- `game/src/scenes.js` — the twelve scenes, photo paths and difference pools
+- `game/photos/` — the twelve photorealistic scene photos
 - `game/src/photo.js` — photo panels and the programmatic difference edits
 - `game/src/art.js` — code-drawn painters, fallback if a photo fails to load
 - `game/src/world.js` — game state and rules: marking, hints, timer, win/lose
